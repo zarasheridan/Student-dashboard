@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>My Grades — Personal Dashboard</title>
+  <style>
+    :root{
+      --accent:#1f6feb; /* change to your school color if you want */
+      --muted:#6b7280;
+      --bg:#f7fafc;
+      --card:#ffffff;
+      --shadow: 0 6px 18px rgba(2,6,23,0.08);
+      font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    }
+    body{margin:0;background:var(--bg);color:#0f1724}
+    .wrap{max-width:980px;margin:36px auto;padding:20px}
+    header{display:flex;align-items:center;gap:18px}
+    .logo{
+      width:64px;height:64px;border-radius:10px;background:linear-gradient(135deg,var(--accent),#7cc0ff);
+      display:flex;align-items:center;justify-content:center;color:white;font-weight:700;font-size:20px;box-shadow:var(--shadow)
+    }
+    h1{margin:0 0 6px 0;font-size:20px}
+    p.lead{margin:0;color:var(--muted)}
+    .card{background:var(--card);padding:18px;border-radius:12px;box-shadow:var(--shadow);margin-top:18px}
+    .controls{display:flex;gap:10px;flex-wrap:wrap}
+    button{
+      border:0;padding:10px 14px;border-radius:8px;background:var(--accent);color:white;font-weight:600;cursor:pointer;
+      box-shadow: 0 4px 10px rgba(31,111,235,0.12);
+    }
+    button.ghost{background:transparent;color:var(--accent);border:1px solid rgba(31,111,235,0.12)}
+    table{width:100%;border-collapse:collapse;margin-top:14px}
+    th,td{padding:12px 10px;text-align:left;border-bottom:1px solid #eef2f6}
+    th{color:var(--muted);font-size:13px}
+    td.grade{text-align:right;font-weight:700}
+    .g-high{color:green}
+    .g-mid{color:orange}
+    .g-low{color:red}
+    .note{font-size:13px;color:var(--muted);margin-top:10px}
+    .footer{margin-top:18px;color:var(--muted);font-size:13px}
+    @media(print){
+      .controls, .footer {display:none}
+      body{background:white}
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="logo">MG</div>
+      <div>
+        <h1>My Grades — Personal Dashboard</h1>
+        <p class="lead">Student: <strong>[Your Name]</strong> • Program: Psychology • Term: Fall 2025</p>
+      </div>
+    </header>
+
+    <div class="card" role="region" aria-label="grades">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <div>
+          <strong>Course Grades</strong>
+          <div class="note">This is a personal summary for sharing with family. For official records use the school's student portal.</div>
+        </div>
+        <div class="controls">
+          <button onclick="printPage()">Print / Save PDF</button>
+          <button class="ghost" onclick="downloadCSV()">Download CSV</button>
+        </div>
+      </div>
+
+      <table id="gradesTable" aria-describedby="gradesDesc">
+        <thead>
+          <tr><th>Course</th><th>Course Code</th><th>Instructor</th><th style="text-align:right">Grade (%)</th></tr>
+        </thead>
+        <tbody>
+          <!-- Edit these rows to match your courses -->
+          <tr><td>Introduction to Psychology</td><td>PSYC100</td><td>Dr. Lane</td><td class="grade g-high">92</td></tr>
+          <tr><td>Research Methods</td><td>PSYC210</td><td>Dr. Ahmed</td><td class="grade g-mid">78</td></tr>
+          <tr><td>Developmental Psychology</td><td>PSYC230</td><td>Dr. Chen</td><td class="grade g-high">87</td></tr>
+          <tr><td>Statistics for Psychology</td><td>STAT150</td><td>Dr. Patel</td><td class="grade g-low">64</td></tr>
+        </tbody>
+      </table>
+
+      <div class="note" id="gradesDesc">Tip: you can edit the table cells in this file to update grades. Use Print → Save as PDF to share.</div>
+    </div>
+
+    <div class="footer">
+      <strong>Note:</strong> This is a personal dashboard and not an official transcript. For official documentation, provide screenshots or PDFs from the school's site.
+    </div>
+  </div>
+
+  <script>
+    // colorize grades
+    document.querySelectorAll('td.grade').forEach(td=>{
+      const v = Number(td.textContent.trim());
+      if(isNaN(v)) return;
+      td.classList.remove('g-high','g-mid','g-low');
+      if(v >= 85) td.classList.add('g-high');
+      else if(v >= 70) td.classList.add('g-mid');
+      else td.classList.add('g-low');
+    });
+
+    function printPage(){ window.print(); }
+
+    function downloadCSV(){
+      const rows = [];
+      document.querySelectorAll('#gradesTable thead tr th').forEach(th => rows.push(th.innerText));
+      const data = [rows];
+      document.querySelectorAll('#gradesTable tbody tr').forEach(tr=>{
+        const cols = Array.from(tr.querySelectorAll('td')).map(td=>td.innerText.replace(/,/g,''));
+        data.push(cols);
+      });
+      const csv = data.map(r => r.join(',')).join('\\n');
+      const blob = new Blob([csv], {type:'text/csv'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = 'grades.csv'; a.click();
+      URL.revokeObjectURL(url);
+    }
+  </script>
+</body>
+</html>
